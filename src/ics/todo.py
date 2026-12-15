@@ -20,6 +20,10 @@ MAX_PRIORITY = 9
 
 @attr.s(eq=True, order=False)  # order methods are provided by CalendarEntryAttrs
 class TodoAttrs(CalendarEntryAttrs):
+    _STATUS_VALIDATOR = in_(
+        (None, "NEEDS-ACTION", "COMPLETED", "IN-PROCESS", "CANCELLED")
+    )
+
     percent: Optional[int] = attr.ib(
         default=None, validator=v_optional(in_(range(0, MAX_PERCENT + 1)))
     )
