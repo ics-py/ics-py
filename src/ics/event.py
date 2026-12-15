@@ -60,7 +60,7 @@ class CalendarEntryAttrs(Component):
     description: Optional[str] = attr.ib(default=None)
     location: Optional[str] = attr.ib(default=None)
     url: Union[None, str, URL] = attr.ib(default=None)
-    status: Optional[str] = attr.ib(default=None, converter=c_optional(str.upper), validator=in_(STATUS_VALUES))  # type: ignore[misc]
+    status: Optional[str] = attr.ib(default=None, converter=c_optional(str.upper))  # type: ignore[misc]
 
     created: Optional[datetime] = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
     last_modified: Optional[datetime] = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
@@ -71,6 +71,7 @@ class CalendarEntryAttrs(Component):
 
     # this is overridden by subclasses and then read by the Timespan converter to instantiate an object of the right subclass
     _TIMESPAN_TYPE: ClassVar[Type[Timespan]] = Timespan
+    _STATUS_VALIDATOR = in_(STATUS_VALUES)
 
     def __init_subclass__(cls):
         super().__init_subclass__()
@@ -83,6 +84,10 @@ class CalendarEntryAttrs(Component):
     def validate_timespan(self, attr, value):
         check_is_instance(attr, value, self._TIMESPAN_TYPE)
         value.validate()
+
+    @status.validator
+    def validate_status(self, attr, value):
+        self._STATUS_VALIDATOR(self, attr, value)
 
     ####################################################################################################################
 

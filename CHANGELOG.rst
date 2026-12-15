@@ -100,6 +100,8 @@ Exhaustive list
  - `Event.join()`
 
 **Fixed**
+ - Validate ``Todo.status`` against the VTODO status values from RFC 5545
+   `#420 <https://github.com/ics-py/ics-py/issues/420>`_
  - Fix all-day issues
  - Fix timezone issues
  - Fix SEQUENCE bug
