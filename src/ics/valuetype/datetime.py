@@ -59,13 +59,13 @@ class DatetimeConverterMixin:
         context: ContextDict,
         warn_no_avail_tz=True,
     ) -> datetime:
-        param_tz_list: Optional[List[str]] = params.pop(
+        param_tz_list: list[str] | None = params.pop(
             "TZID", None
         )  # we remove the TZID from context
         if param_tz_list:
             if len(param_tz_list) > 1:
                 raise ValueError("got multiple TZIDs")
-            param_tz: Optional[str] = str(param_tz_list[0])  # convert QuotedParamValues
+            param_tz: str | None = str(param_tz_list[0])  # convert QuotedParamValues
         else:
             param_tz = None
         available_tz = context.setdefault(self.CONTEXT_KEY_AVAILABLE_TZ, {})
@@ -142,7 +142,7 @@ class DatetimeConverterClass(DatetimeConverterMixin, ValueConverter[datetime]):
         return "DATE-TIME"
 
     @property
-    def python_type(self) -> Type[datetime]:
+    def python_type(self) -> type[datetime]:
         return datetime
 
     def serialize(
@@ -171,7 +171,7 @@ class DateConverterClass(DatetimeConverterMixin, ValueConverter[date]):
         return "DATE"
 
     @property
-    def python_type(self) -> Type[date]:
+    def python_type(self) -> type[date]:
         return date
 
     def serialize(
@@ -202,7 +202,7 @@ class TimeConverterClass(DatetimeConverterMixin, ValueConverter[time]):
         return "TIME"
 
     @property
-    def python_type(self) -> Type[time]:
+    def python_type(self) -> type[time]:
         return time
 
     def serialize(
@@ -233,7 +233,7 @@ class UTCOffsetConverterClass(ValueConverter[UTCOffset]):
         return "UTC-OFFSET"
 
     @property
-    def python_type(self) -> Type[UTCOffset]:
+    def python_type(self) -> type[UTCOffset]:
         return UTCOffset
 
     def parse(
@@ -294,7 +294,7 @@ class DurationConverterClass(ValueConverter[timedelta]):
         return "DURATION"
 
     @property
-    def python_type(self) -> Type[timedelta]:
+    def python_type(self) -> type[timedelta]:
         return timedelta
 
     def parse(
@@ -379,7 +379,7 @@ class PeriodConverterClass(DatetimeConverterMixin, ValueConverter[Timespan]):
         return "PERIOD"
 
     @property
-    def python_type(self) -> Type[Timespan]:
+    def python_type(self) -> type[Timespan]:
         return Timespan
 
     def parse(

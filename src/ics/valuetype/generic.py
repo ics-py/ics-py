@@ -21,7 +21,7 @@ class BinaryConverterClass(ValueConverter[bytes]):
         return "BINARY"
 
     @property
-    def python_type(self) -> Type[bytes]:
+    def python_type(self) -> type[bytes]:
         return bytes
 
     def parse(
@@ -51,7 +51,7 @@ class BooleanConverterClass(ValueConverter[bool]):
         return "BOOLEAN"
 
     @property
-    def python_type(self) -> Type[bool]:
+    def python_type(self) -> type[bool]:
         return bool
 
     def parse(
@@ -79,7 +79,7 @@ class BooleanConverterClass(ValueConverter[bool]):
 
     def serialize(
         self,
-        value: Union[bool, str],
+        value: bool | str,
         params: ExtraParams = EmptyParams,
         context: ContextDict = EmptyContext,
     ) -> str:
@@ -100,7 +100,7 @@ class IntegerConverterClass(ValueConverter[int]):
         return "INTEGER"
 
     @property
-    def python_type(self) -> Type[int]:
+    def python_type(self) -> type[int]:
         return int
 
     def parse(
@@ -129,7 +129,7 @@ class FloatConverterClass(ValueConverter[float]):
         return "FLOAT"
 
     @property
-    def python_type(self) -> Type[float]:
+    def python_type(self) -> type[float]:
         return float
 
     def parse(
@@ -161,7 +161,7 @@ class URIConverterClass(ValueConverter[URL]):
         return "URI"
 
     @property
-    def python_type(self) -> Type[URL]:
+    def python_type(self) -> type[URL]:
         return URL
 
     def parse(

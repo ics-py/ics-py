@@ -1,5 +1,6 @@
+from collections.abc import Iterable, Iterator
 from datetime import tzinfo
-from typing import ClassVar, Iterable, Iterator, List, Optional, Union, overload
+from typing import ClassVar, List, Optional, Union, overload
 
 import attr
 from attr.validators import instance_of
@@ -20,14 +21,14 @@ class CalendarAttrs(Component):
     prodid: str = attr.ib(
         validator=instance_of(str), metadata={"ics_priority": 900}
     )  # default set by Calendar.DEFAULT_PRODID
-    scale: Optional[str] = attr.ib(default=None, metadata={"ics_priority": 800})
-    method: Optional[str] = attr.ib(default=None, metadata={"ics_priority": 700})
+    scale: str | None = attr.ib(default=None, metadata={"ics_priority": 800})
+    method: str | None = attr.ib(default=None, metadata={"ics_priority": 700})
     # CalendarTimezoneConverter has priority 600
 
-    events: List[Event] = attr.ib(
+    events: list[Event] = attr.ib(
         factory=list, converter=list, metadata={"ics_priority": -100}
     )
-    todos: List[Todo] = attr.ib(
+    todos: list[Todo] = attr.ib(
         factory=list, converter=list, metadata={"ics_priority": -200}
     )
 
@@ -50,9 +51,9 @@ class Calendar(CalendarAttrs):
 
     def __init__(
         self,
-        imports: Union[str, Container, None] = None,
-        events: Optional[Iterable[Event]] = None,
-        todos: Optional[Iterable[Todo]] = None,
+        imports: str | Container | None = None,
+        events: Iterable[Event] | None = None,
+        todos: Iterable[Todo] | None = None,
         creator: str = None,
         **kwargs,
     ):

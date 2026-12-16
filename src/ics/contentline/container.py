@@ -2,9 +2,10 @@ import functools
 import re
 import sys
 from collections import UserString
+from collections.abc import MutableSequence
 from contextlib import contextmanager
 from textwrap import TextWrapper
-from typing import List, MutableSequence, Tuple, Union
+from typing import List, Tuple, Union
 
 import attr
 
@@ -46,7 +47,7 @@ def contentline_set_wrap(width):
 class ParseError(Exception):
     msg: str = attr.ib()
     line_nr: int = attr.ib(default=-1)
-    col: Union[int, Tuple[int, int]] = attr.ib(default=-1)
+    col: int | tuple[int, int] = attr.ib(default=-1)
     line: str = attr.ib(default=None)
     state: str = attr.ib(default=None)
 
@@ -84,7 +85,7 @@ class QuotedParamValue(UserString):
             return txt
 
 
-def escape_param(string: Union[str, QuotedParamValue]) -> str:
+def escape_param(string: str | QuotedParamValue) -> str:
     return str(string).translate(
         {ord('"'): "^'", ord("^"): "^^", ord("\n"): "^n", ord("\r"): ""}
     )
@@ -225,7 +226,7 @@ class Container(MutableSequence[ContainerItem]):
     """
 
     name: str = attr.ib(converter=str.upper, validator=validate_truthy)  # type: ignore
-    data: List[ContainerItem] = attr.ib(
+    data: list[ContainerItem] = attr.ib(
         converter=list,
         default=[],
         validator=lambda inst, attr, value: inst.check_items(*value),

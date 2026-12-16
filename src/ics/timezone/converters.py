@@ -49,14 +49,14 @@ def Timezone_from_tzid(tzid: str) -> Timezone:
 
 
 def Timezone_from_tzinfo(
-    tzinfo: datetime.tzinfo, context: Optional[ContextDict] = None
-) -> Optional[Timezone]:
+    tzinfo: datetime.tzinfo, context: ContextDict | None = None
+) -> Timezone | None:
     if isinstance(tzinfo, Timezone):
         return tzinfo
     if is_utc(tzinfo):
         return UTC
 
-    cache: Dict[Union[int, datetime.tzinfo], Optional[Timezone]] = {}
+    cache: dict[int | datetime.tzinfo, Timezone | None] = {}
     the_id: Any = 0
     if context is not None:
         context.setdefault("tzinfo_CACHE", cache)
@@ -69,7 +69,7 @@ def Timezone_from_tzinfo(
         if the_id in cache:
             return cache[the_id]
 
-    tz: Union[Timezone, TimezoneResult]
+    tz: Timezone | TimezoneResult
     for func in TIMEZONE_CONVERTERS:
         tz = func(tzinfo)
         if tz == TimezoneResult.CONTINUE:
@@ -105,7 +105,7 @@ def Timezone_from_offset(name: str, offset: datetime.timedelta) -> Timezone:
     )
 
 
-def Timezone_from_builtin(tzinfo: datetime.tzinfo) -> Union[Timezone, TimezoneResult]:
+def Timezone_from_builtin(tzinfo: datetime.tzinfo) -> Timezone | TimezoneResult:
     if isinstance(tzinfo, datetime.timezone):
         tzname = tzinfo.tzname(None)
         utcoffset = tzinfo.utcoffset(None)
@@ -125,7 +125,7 @@ def Timezone_from_builtin(tzinfo: datetime.tzinfo) -> Union[Timezone, TimezoneRe
         return TimezoneResult.CONTINUE
 
 
-def Timezone_from_dateutil(tzinfo: datetime.tzinfo) -> Union[Timezone, TimezoneResult]:
+def Timezone_from_dateutil(tzinfo: datetime.tzinfo) -> Timezone | TimezoneResult:
     if isinstance(tzinfo, dateutil.tz.tzfile):
         filename = tzinfo._filename  # type: ignore[attr-defined]
         if not filename:
@@ -150,7 +150,7 @@ def Timezone_from_dateutil(tzinfo: datetime.tzinfo) -> Union[Timezone, TimezoneR
         return TimezoneResult.CONTINUE
 
 
-def Timezone_from_pytz(tzinfo: datetime.tzinfo) -> Union[Timezone, TimezoneResult]:
+def Timezone_from_pytz(tzinfo: datetime.tzinfo) -> Timezone | TimezoneResult:
     module = type(tzinfo).__module__
     if not (module == "pytz" or module.startswith("pytz.")):
         return TimezoneResult.CONTINUE

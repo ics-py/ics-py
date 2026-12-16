@@ -1,6 +1,7 @@
 import itertools
 import operator
-from typing import TYPE_CHECKING, Iterable, List, Optional, cast
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, List, Optional, cast
 
 import attr
 import dateutil.rrule
@@ -30,7 +31,7 @@ def unique_justseen(iterable, key=None):
 
 class RecurrenceConverter(AttributeConverter):
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return ["RRULE", "RDATE", "EXRULE", "EXDATE", "DTSTART"]
 
     def populate(
@@ -104,7 +105,7 @@ class AlarmActionConverter(GenericConverter):
         return 1000
 
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return ["ACTION"]
 
     def populate(
@@ -129,7 +130,7 @@ class AlarmActionConverter(GenericConverter):
 
 class AlarmMeta(ComponentMeta):
     def find_converters(self) -> Iterable[GenericConverter]:
-        convs: List[GenericConverter] = [
+        convs: list[GenericConverter] = [
             c
             for c in (
                 AttributeConverter.get_converter_for(a)
@@ -140,9 +141,7 @@ class AlarmMeta(ComponentMeta):
         convs.append(AlarmActionConverter())
         return sort_converters(convs)
 
-    def load_instance(
-        self, container: Container, context: Optional[ContextDict] = None
-    ):
+    def load_instance(self, container: Container, context: ContextDict | None = None):
         clazz = get_type_from_action(
             one(
                 container["ACTION"],

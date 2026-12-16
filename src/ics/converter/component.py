@@ -1,10 +1,9 @@
 from collections import defaultdict
+from collections.abc import Callable, Iterable
 from typing import (
     Any,
-    Callable,
     ClassVar,
     Dict,
-    Iterable,
     List,
     Optional,
     Tuple,
@@ -36,7 +35,7 @@ class MemberComponentConverter(AttributeConverter):
     meta: "ComponentMeta" = attr.ib()
 
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return [self.meta.component_type.NAME]
 
     def populate(
@@ -65,15 +64,15 @@ class ComponentMeta:
     Existing instances can be looked up `BY_TYPE`.
     """
 
-    BY_TYPE: ClassVar[Dict[Type, "ComponentMeta"]] = {}
+    BY_TYPE: ClassVar[dict[type, "ComponentMeta"]] = {}
 
-    component_type: Type[Component] = attr.ib()
+    component_type: type[Component] = attr.ib()
 
     # Cached information for parsing and serialization.
-    converters: Tuple[GenericConverter, ...]
-    converter_lookup: Dict[str, Tuple[GenericConverter]]
-    post_populate_hooks: Tuple[Callable]
-    post_serialize_hooks: Tuple[Callable]
+    converters: tuple[GenericConverter, ...]
+    converter_lookup: dict[str, tuple[GenericConverter]]
+    post_populate_hooks: tuple[Callable]
+    post_serialize_hooks: tuple[Callable]
 
     def __attrs_post_init__(self):
         object.__setattr__(self, "converters", tuple(self.find_converters()))
@@ -118,9 +117,7 @@ class ComponentMeta:
         """
         return MemberComponentConverter(attribute, self)
 
-    def load_instance(
-        self, container: Container, context: Optional[ContextDict] = None
-    ):
+    def load_instance(self, container: Container, context: ContextDict | None = None):
         """
         Create and populate an instance of `component_type` from `container`.
         """
@@ -132,7 +129,7 @@ class ComponentMeta:
         self,
         instance: Component,
         container: Container,
-        context: Optional[ContextDict] = None,
+        context: ContextDict | None = None,
     ):
         if container.name != self.component_type.NAME:
             raise ValueError(
@@ -161,7 +158,7 @@ class ComponentMeta:
             hook(instance, context)
 
     def serialize_toplevel(
-        self, component: Component, context: Optional[ContextDict] = None
+        self, component: Component, context: ContextDict | None = None
     ):
         check_is_instance("instance", component, self.component_type)
         if not context:
@@ -189,9 +186,7 @@ class ImmutableComponentMeta(ComponentMeta):
     The constructor of the instance is then called with all attribute values collected by the `MutablePseudoComponent`.
     """
 
-    def load_instance(
-        self, container: Container, context: Optional[ContextDict] = None
-    ):
+    def load_instance(self, container: Container, context: ContextDict | None = None):
         mpcomp = MutablePseudoComponent(self.component_type)
         comp = cast(Component, mpcomp)
         self.populate_instance(comp, container, context)
@@ -213,7 +208,7 @@ class MutablePseudoComponent:
     Takes default values from the respective `Component` subclass.
     """
 
-    def __init__(self, comp: Type[Component]):
+    def __init__(self, comp: type[Component]):
         object.__setattr__(self, "NAME", comp.NAME)
         object.__setattr__(self, "extra", Container(comp.NAME))
         object.__setattr__(self, "extra_params", {})

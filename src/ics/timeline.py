@@ -1,6 +1,7 @@
 import heapq
+from collections.abc import Iterable, Iterator
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING, Iterable, Iterator, Optional, Tuple
+from typing import TYPE_CHECKING, Optional, Tuple
 
 import attr
 
@@ -25,7 +26,7 @@ class Timeline:
     """
 
     _calendar: "Calendar" = attr.ib()
-    _normalization: Optional[Normalization] = attr.ib()
+    _normalization: Normalization | None = attr.ib()
 
     def __normalize_datetime(self, instant: DatetimeLike) -> datetime:
         """
@@ -53,7 +54,7 @@ class Timeline:
             timespan = self._normalization.normalize(timespan)
         return timespan
 
-    def iterator(self) -> Iterator[Tuple[Timespan, Event]]:
+    def iterator(self) -> Iterator[tuple[Timespan, Event]]:
         """
         Iterates on every event from the :class:`ics.icalendar.Calendar` in chronological order
 
@@ -64,7 +65,7 @@ class Timeline:
         # Using a heap is faster than sorting if the number of events (n) is
         # much bigger than the number of events we extract from the iterator (k).
         # Complexity: O(n + k log n).
-        heap: Iterable[Tuple[Timespan, Event]] = (
+        heap: Iterable[tuple[Timespan, Event]] = (
             (self.__normalize_timespan(e.timespan), e) for e in self._calendar.events
         )
         heap = [t for t in heap if t[0]]

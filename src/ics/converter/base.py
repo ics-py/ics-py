@@ -1,18 +1,19 @@
 import abc
 import warnings
-from types import SimpleNamespace
+from collections.abc import Iterable, MutableSequence
+from types import SimpleNamespace, UnionType
 from typing import (
     Any,
     ClassVar,
     Dict,
-    Iterable,
     List,
-    MutableSequence,
     Optional,
     Tuple,
     Type,
     Union,
     cast,
+    get_args,
+    get_origin,
 )
 
 import attr
@@ -45,7 +46,7 @@ class GenericConverter(abc.ABC):
 
     @property
     @abc.abstractmethod
-    def filter_ics_names(self) -> List[str]: ...
+    def filter_ics_names(self) -> list[str]: ...
 
     @abc.abstractmethod
     def populate(
@@ -100,7 +101,7 @@ class AttributeConverter(GenericConverter, abc.ABC):
     See `extract_attr_type` for how to extract the value type.
     Used by `ComponentMeta.find_converters` to find all converters for a Components' attributes.
     """
-    BY_TYPE: ClassVar[Dict[Type, Type["AttributeConverter"]]] = {}
+    BY_TYPE: ClassVar[dict[type, type["AttributeConverter"]]] = {}
 
     """
     The attribute (and thus also the Component class) this AttributeConverter instance can handle.
@@ -111,15 +112,15 @@ class AttributeConverter(GenericConverter, abc.ABC):
     If this attribute can have multiple values, the type of the container to store these values in,
     e.g. `List` or `Set`. `None` if only a single value is allowed.
     """
-    multi_value_type: Optional[Type[MutableSequence]]
+    multi_value_type: type[MutableSequence] | None
     """
     A type matching all allowed values of the `attribute`, e.g. `str` or `Union[int, float]`.
     """
-    value_type: Type
+    value_type: type
     """
     All concrete types a value of this attribute might have, e.g. `[str]` or `[int, float]`.
     """
-    value_types: List[Type]
+    value_types: list[type]
     _priority: int
     is_required: bool
 
@@ -159,7 +160,7 @@ class AttributeConverter(GenericConverter, abc.ABC):
     def get_value(self, component: Component) -> Any:
         return getattr(component, self.attribute.name)
 
-    def get_value_list(self, component: Component) -> List[Any]:
+    def get_value_list(self, component: Component) -> list[Any]:
         """
         Get the list of multiple values or the single value wrapped in a list.
         """
@@ -169,22 +170,20 @@ class AttributeConverter(GenericConverter, abc.ABC):
             return [self.get_value(component)]
 
     def set_or_append_extra_params(
-        self, component: Component, value: ExtraParams, name: Optional[str] = None
+        self, component: Component, value: ExtraParams, name: str | None = None
     ):
         name = (name or self.attribute.name).upper()
         if self.is_multi_value:
             extras = component.extra_params.setdefault(name, [])
-            cast(List[ExtraParams], extras).append(value)
+            cast(list[ExtraParams], extras).append(value)
         elif value:
             component.extra_params[name] = value
 
     def get_extra_params(
-        self, component: Component, name: Optional[str] = None
-    ) -> Union[ExtraParams, List[ExtraParams]]:
+        self, component: Component, name: str | None = None
+    ) -> ExtraParams | list[ExtraParams]:
         if self.multi_value_type:
-            default: Union[ExtraParams, List[ExtraParams]] = cast(
-                List[ExtraParams], list()
-            )
+            default: ExtraParams | list[ExtraParams] = cast(list[ExtraParams], list())
         else:
             default = ExtraParams(dict())
         name = (name or self.attribute.name).upper()
@@ -240,7 +239,7 @@ class AttributeConverter(GenericConverter, abc.ABC):
 
 def extract_attr_type(
     attribute: attr.Attribute,
-) -> Tuple[Optional[Type[MutableSequence]], Type, List[Type]]:
+) -> tuple[type[MutableSequence] | None, type, list[type]]:
     """
     Extract type information on an `attribute` from its metadata.
 
@@ -257,21 +256,22 @@ def extract_attr_type(
 
 
 def unwrap_type(
-    attr_type: Type,
-) -> Tuple[Optional[Type[MutableSequence]], Type, List[Type]]:
+    attr_type: type,
+) -> tuple[type[MutableSequence] | None, type, list[type]]:
     """
     Unwrap types wrapped by a generic `Union`, `Optional` or `Container` type.
 
     :return: a tuple of `multi_value_type, value_type, value_types`
         See the respective attributes of `AttributeConverter` for their meaning.
     """
-    generic_origin = getattr(attr_type, "__origin__", attr_type)
-    generic_vars: Tuple[Type, ...] = getattr(attr_type, "__args__", tuple())
+    generic_origin = get_origin(attr_type) or attr_type
+    generic_vars: tuple[type, ...] = get_args(attr_type)
 
-    if generic_origin == Union:
+    # `X | Y` is a types.UnionType, distinct from typing.Union before Python 3.14
+    if generic_origin in (Union, UnionType):
         generic_vars = tuple(v for v in generic_vars if v not in NoneTypes)
         if len(generic_vars) > 1:
-            return None, generic_origin[tuple(generic_vars)], list(generic_vars)
+            return None, Union[generic_vars], list(generic_vars)
         else:
             return None, generic_vars[0], [generic_vars[0]]
 
@@ -287,8 +287,8 @@ def unwrap_type(
 
 
 def sort_converters(
-    converters: Iterable[Optional[GenericConverter]],
-) -> List[GenericConverter]:
+    converters: Iterable[GenericConverter | None],
+) -> list[GenericConverter]:
     """
     Sort a list of converters according to their priority.
     """

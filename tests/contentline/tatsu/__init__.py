@@ -1,4 +1,5 @@
-from typing import Iterator, Tuple, Union
+from collections.abc import Iterator
+from typing import Tuple, Union
 
 import attr
 import importlib_resources  # type: ignore
@@ -18,7 +19,7 @@ class TatsuParserClass(ParserClass):
     grammar = attr.ib()
 
     def lines_to_contentlines(
-        self, lines: Iterator[Union[Tuple[int, str], str]]
+        self, lines: Iterator[tuple[int, str] | str]
     ) -> Iterator[ContentLine]:
         for line in lines:
             nr = -1

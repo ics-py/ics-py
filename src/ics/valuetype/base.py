@@ -1,5 +1,6 @@
 import abc
-from typing import Dict, Generic, Iterable, Type, TypeVar
+from collections.abc import Iterable
+from typing import Dict, Generic, Type, TypeVar
 
 from ics.types import ContextDict, EmptyContext, EmptyParams, ExtraParams
 
@@ -9,8 +10,8 @@ __all__ = ["ValueConverter"]
 
 
 class ValueConverter(Generic[T], abc.ABC):
-    BY_NAME: Dict[str, "ValueConverter"] = {}
-    BY_TYPE: Dict[Type, "ValueConverter"] = {}
+    BY_NAME: dict[str, "ValueConverter"] = {}
+    BY_TYPE: dict[type, "ValueConverter"] = {}
 
     def __init__(self):
         ValueConverter.BY_NAME[self.ics_type] = self
@@ -22,7 +23,7 @@ class ValueConverter(Generic[T], abc.ABC):
 
     @property
     @abc.abstractmethod
-    def python_type(self) -> Type[T]: ...
+    def python_type(self) -> type[T]: ...
 
     def split_value_list(self, values: str) -> Iterable[str]:
         yield from values.split(",")
