@@ -1,11 +1,11 @@
 import warnings
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from datetime import tzinfo as TZInfo
 from enum import IntEnum
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
     NamedTuple,
     Optional,
     TypeVar,
@@ -33,7 +33,7 @@ from ics.utils import (
 if TYPE_CHECKING:
     # Literal is new in python 3.8, but backported via typing_extensions
     # we don't need typing_extensions as actual (dev-)dependency as mypy has builtin support
-    from typing_extensions import Literal
+    from typing import Literal
 
     # noinspection PyUnresolvedReferences
     from ics.event import CalendarEntryAttrs
@@ -49,13 +49,11 @@ class NormalizationAction(IntEnum):
 
 @attr.s
 class Normalization:
-    replacement: Union[TZInfo, Callable[[], TZInfo], None] = attr.ib()
-    normalize_floating: Union[NormalizationAction, bool] = attr.ib(
+    replacement: TZInfo | Callable[[], TZInfo] | None = attr.ib()
+    normalize_floating: NormalizationAction | bool = attr.ib(
         NormalizationAction.CONVERT
     )
-    normalize_with_tz: Union[NormalizationAction, bool] = attr.ib(
-        NormalizationAction.CONVERT
-    )
+    normalize_with_tz: NormalizationAction | bool = attr.ib(NormalizationAction.CONVERT)
 
     @overload
     def normalize(self, value: "Timespan") -> "Timespan": ...
@@ -141,8 +139,8 @@ class TimespanTuple(NamedTuple):
 
 
 class NullableTimespanTuple(NamedTuple):
-    begin: Optional[datetime]
-    end: Optional[datetime]
+    begin: datetime | None
+    end: datetime | None
 
 
 TimespanT = TypeVar("TimespanT", bound="Timespan")
@@ -150,13 +148,13 @@ TimespanT = TypeVar("TimespanT", bound="Timespan")
 
 @attr.s(slots=True, frozen=True, eq=True, order=False)
 class Timespan:
-    begin_time: Optional[datetime] = attr.ib(
+    begin_time: datetime | None = attr.ib(
         validator=v_optional(instance_of(datetime)), default=None
     )
-    end_time: Optional[datetime] = attr.ib(
+    end_time: datetime | None = attr.ib(
         validator=v_optional(instance_of(datetime)), default=None
     )
-    duration: Optional[timedelta] = attr.ib(
+    duration: timedelta | None = attr.ib(
         validator=v_optional(instance_of(timedelta)), default=None
     )
     precision: str = attr.ib(default="second")
@@ -189,7 +187,7 @@ class Timespan:
             precision=cast(str, precision),
         )
 
-    def replace_timezone(self: TimespanT, tzinfo: Optional[TZInfo]) -> TimespanT:
+    def replace_timezone(self: TimespanT, tzinfo: TZInfo | None) -> TimespanT:
         if self.is_all_day():
             raise ValueError("can't replace timezone of all-day event")
         begin = self.get_begin()
@@ -202,7 +200,7 @@ class Timespan:
         else:
             return self.replace(begin_time=begin)
 
-    def convert_timezone(self: TimespanT, tzinfo: Optional[TZInfo]) -> TimespanT:
+    def convert_timezone(self: TimespanT, tzinfo: TZInfo | None) -> TimespanT:
         if self.is_all_day():
             raise ValueError("can't convert timezone of all-day timespan")
         if self.is_floating():
@@ -365,7 +363,7 @@ class Timespan:
         else:
             return self.replace(begin, end, None, "day")
 
-    def convert_end(self, target: Optional[str]) -> "Timespan":
+    def convert_end(self, target: str | None) -> "Timespan":
         current = self.get_end_representation()
         current_is_end = current == "end" or current == self._end_name()
         target_is_end = target == "end" or target == self._end_name()
@@ -382,10 +380,10 @@ class Timespan:
 
     ####################################################################################################################
 
-    def get_begin(self) -> Optional[datetime]:
+    def get_begin(self) -> datetime | None:
         return self.begin_time
 
-    def get_effective_end(self) -> Optional[datetime]:
+    def get_effective_end(self) -> datetime | None:
         if self.end_time is not None:
             return self.end_time
         elif self.begin_time is not None:
@@ -395,7 +393,7 @@ class Timespan:
 
         return None
 
-    def get_effective_duration(self) -> Optional[timedelta]:
+    def get_effective_duration(self) -> timedelta | None:
         if self.duration is not None:
             return self.duration
         elif self.end_time is not None and self.begin_time is not None:
@@ -418,7 +416,7 @@ class Timespan:
         else:
             return self.begin_time.tzinfo is None
 
-    def get_end_representation(self) -> Optional[str]:
+    def get_end_representation(self) -> str | None:
         if self.duration is not None:
             return "duration"
         elif self.end_time is not None:

@@ -26,7 +26,7 @@ class CalendarMeta(ComponentMeta):
         self, instance: Component, container: Container, context: ContextDict
     ):
         assert isinstance(instance, Calendar)
-        avail_tz: Dict[str, Timezone] = context.setdefault(
+        avail_tz: dict[str, Timezone] = context.setdefault(
             DatetimeConverterMixin.CONTEXT_KEY_AVAILABLE_TZ, {}
         )
         for child in container:
@@ -59,7 +59,7 @@ class CalendarTimezoneConverter(GenericConverter):
         return 600
 
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return [Timezone.NAME]
 
     def populate(

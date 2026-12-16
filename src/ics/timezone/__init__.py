@@ -63,7 +63,7 @@ def is_utc(value):
 
     if tz is None:
         return False
-    if tz in [datetime.timezone.utc, dateutil.tz.UTC, UTC]:
+    if tz in [datetime.UTC, dateutil.tz.UTC, UTC]:
         return True
     if isinstance(tz, dateutil.tz.tzutc) or type(tz).__qualname__ == "pytz.UTC":
         return True
@@ -100,8 +100,8 @@ class TimezoneObservance(Component):
     tzoffsetto: UTCOffset = attr.ib()
     rrule: dateutil.rrule.rruleset = attr.ib(converter=rrule_to_rruleset, validator=instance_of(dateutil.rrule.rruleset))  # type: ignore[misc]
 
-    tzname: Optional[str] = attr.ib(default=None)
-    comment: Optional[str] = attr.ib(default=None)
+    tzname: str | None = attr.ib(default=None)
+    comment: str | None = attr.ib(default=None)
 
     is_dst: ClassVar[bool] = False
 
@@ -125,9 +125,9 @@ class Timezone(Component, _tzinfo):
     NAME = "VTIMEZONE"
 
     tzid: str = attr.ib()
-    observances: List[TimezoneObservance] = attr.ib(factory=list)
-    tzurl: Optional[URL] = attr.ib(default=None)
-    last_modified: Optional[datetime.datetime] = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
+    observances: list[TimezoneObservance] = attr.ib(factory=list)
+    tzurl: URL | None = attr.ib(default=None)
+    last_modified: datetime.datetime | None = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
 
     @classmethod
     def from_tzid(cls, tzid: str) -> "Timezone":
@@ -137,7 +137,7 @@ class Timezone(Component, _tzinfo):
 
     @classmethod
     def from_tzinfo(
-        cls, tzinfo: datetime.tzinfo, context: Optional[ContextDict] = None
+        cls, tzinfo: datetime.tzinfo, context: ContextDict | None = None
     ) -> Optional["Timezone"]:
         from ics.timezone.converters import Timezone_from_tzinfo
 

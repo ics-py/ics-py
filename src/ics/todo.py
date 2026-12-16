@@ -20,13 +20,13 @@ MAX_PRIORITY = 9
 
 @attr.s(eq=True, order=False)  # order methods are provided by CalendarEntryAttrs
 class TodoAttrs(CalendarEntryAttrs):
-    percent: Optional[int] = attr.ib(
+    percent: int | None = attr.ib(
         default=None, validator=v_optional(in_(range(0, MAX_PERCENT + 1)))
     )
-    priority: Optional[int] = attr.ib(
+    priority: int | None = attr.ib(
         default=None, validator=v_optional(in_(range(0, MAX_PRIORITY + 1)))
     )
-    completed: Optional[datetime] = attr.ib(default=None, converter=ensure_datetime)
+    completed: datetime | None = attr.ib(default=None, converter=ensure_datetime)
 
 
 class Todo(TodoAttrs):
@@ -37,7 +37,7 @@ class Todo(TodoAttrs):
     """
 
     NAME = "VTODO"
-    _TIMESPAN_TYPE: ClassVar[Type[Timespan]] = TodoTimespan
+    _TIMESPAN_TYPE: ClassVar[type[Timespan]] = TodoTimespan
 
     def __init__(
         self,

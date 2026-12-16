@@ -31,7 +31,7 @@ class TimespanConverter(AttributeConverter):
         return 1000
 
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return ["DTSTART", "DTEND", "DUE", "DURATION"]
 
     def populate(

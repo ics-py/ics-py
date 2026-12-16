@@ -54,23 +54,23 @@ def deterministic_event_data(
 @attr.s(eq=True, order=False)
 class CalendarEntryAttrs(Component):
     timespan: Timespan = attr.ib()
-    summary: Optional[str] = attr.ib(default=None)
+    summary: str | None = attr.ib(default=None)
     uid: str = attr.ib(factory=lambda: default_uid_factory.get()())
 
-    description: Optional[str] = attr.ib(default=None)
-    location: Optional[str] = attr.ib(default=None)
-    url: Union[None, str, URL] = attr.ib(default=None)
-    status: Optional[str] = attr.ib(default=None, converter=c_optional(str.upper), validator=in_(STATUS_VALUES))  # type: ignore[misc]
+    description: str | None = attr.ib(default=None)
+    location: str | None = attr.ib(default=None)
+    url: None | str | URL = attr.ib(default=None)
+    status: str | None = attr.ib(default=None, converter=c_optional(str.upper), validator=in_(STATUS_VALUES))  # type: ignore[misc]
 
-    created: Optional[datetime] = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
-    last_modified: Optional[datetime] = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
+    created: datetime | None = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
+    last_modified: datetime | None = attr.ib(default=None, converter=ensure_utc)  # type: ignore[misc]
     dtstamp: datetime = attr.ib(factory=lambda: default_dtstamp_factory.get()(), converter=ensure_utc, validator=validate_not_none)  # type: ignore[misc]
 
-    alarms: List[BaseAlarm] = attr.ib(factory=list, converter=list)
-    attach: List[Union[URL, bytes]] = attr.ib(factory=list, converter=list)
+    alarms: list[BaseAlarm] = attr.ib(factory=list, converter=list)
+    attach: list[URL | bytes] = attr.ib(factory=list, converter=list)
 
     # this is overridden by subclasses and then read by the Timespan converter to instantiate an object of the right subclass
-    _TIMESPAN_TYPE: ClassVar[Type[Timespan]] = Timespan
+    _TIMESPAN_TYPE: ClassVar[type[Timespan]] = Timespan
 
     def __init_subclass__(cls):
         super().__init_subclass__()
@@ -87,7 +87,7 @@ class CalendarEntryAttrs(Component):
     ####################################################################################################################
 
     @property
-    def begin(self) -> Optional[datetime]:
+    def begin(self) -> datetime | None:
         """Get or set the beginning of the event.
 
         Will return a :class:`datetime` object.
@@ -103,7 +103,7 @@ class CalendarEntryAttrs(Component):
         self.timespan = self.timespan.replace(begin_time=ensure_datetime(value))
 
     @property
-    def end(self) -> Optional[datetime]:
+    def end(self) -> datetime | None:
         """Get or set the end of the event.
 
         Will return a :class:`datetime` object.
@@ -125,7 +125,7 @@ class CalendarEntryAttrs(Component):
         )
 
     @property
-    def duration(self) -> Optional[timedelta]:
+    def duration(self) -> timedelta | None:
         """Get or set the duration of the event.
 
         Will return a timedelta object.
@@ -146,7 +146,7 @@ class CalendarEntryAttrs(Component):
         self.timespan = self.timespan.convert_end(representation)
 
     @property
-    def end_representation(self) -> Optional[str]:
+    def end_representation(self) -> str | None:
         return self.timespan.get_end_representation()
 
     @property
@@ -193,7 +193,7 @@ class CalendarEntryAttrs(Component):
 
     ####################################################################################################################
 
-    def cmp_tuple(self) -> Tuple[datetime, datetime, str]:
+    def cmp_tuple(self) -> tuple[datetime, datetime, str]:
         """Private helper method used for operator overloading.
 
         Returns a tuple with begin, end and summary of self.
@@ -250,20 +250,20 @@ class CalendarEntryAttrs(Component):
 
 @attr.s(eq=True, order=False)  # order methods are provided by CalendarEntryAttrs
 class EventAttrs(CalendarEntryAttrs):
-    classification: Optional[str] = attr.ib(
+    classification: str | None = attr.ib(
         default=None, validator=v_optional(instance_of(str))
     )
 
-    transparent: Optional[bool] = attr.ib(default=None)
-    organizer: Optional[Organizer] = attr.ib(
+    transparent: bool | None = attr.ib(default=None)
+    organizer: Organizer | None = attr.ib(
         default=None, validator=v_optional(instance_of(Organizer))
     )
-    geo: Optional[Geo] = attr.ib(default=None, converter=make_geo)
+    geo: Geo | None = attr.ib(default=None, converter=make_geo)
 
-    attendees: List[Attendee] = attr.ib(
+    attendees: list[Attendee] = attr.ib(
         factory=list, converter=list, metadata={"ics_name": "ATTENDEE"}
     )
-    categories: List[str] = attr.ib(factory=list, converter=list)
+    categories: list[str] = attr.ib(factory=list, converter=list)
 
     def add_attendee(self, attendee: Attendee):
         """Add an attendee to the attendees set"""
@@ -289,7 +289,7 @@ class Event(EventAttrs):
     """
 
     NAME = "VEVENT"
-    _TIMESPAN_TYPE: ClassVar[Type[Timespan]] = EventTimespan
+    _TIMESPAN_TYPE: ClassVar[type[Timespan]] = EventTimespan
 
     def __init__(
         self,

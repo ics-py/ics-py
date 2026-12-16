@@ -19,7 +19,7 @@ class AttributeValueConverter(AttributeConverter):
     """
 
     # Cached information for parsing and serialization.
-    value_converters: List[ValueConverter]
+    value_converters: list[ValueConverter]
 
     def __attrs_post_init__(self):
         super().__attrs_post_init__()
@@ -42,7 +42,7 @@ class AttributeValueConverter(AttributeConverter):
         return name
 
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return [self.ics_name]
 
     def populate(
@@ -89,7 +89,7 @@ class AttributeValueConverter(AttributeConverter):
     # TODO make storing/writing extra values/params configurably optional, but warn when information is lost
     # TODO better handling of multi-type attributes, maybe try all available converters if no direct candidate was found / worked
 
-    def __prepare_params(self, line: ContentLine) -> Tuple[ExtraParams, ValueConverter]:
+    def __prepare_params(self, line: ContentLine) -> tuple[ExtraParams, ValueConverter]:
         params = copy_extra_params(line.params)
         value_type = params.pop("VALUE", None)
         if value_type:
@@ -128,7 +128,7 @@ class AttributeValueConverter(AttributeConverter):
     def __serialize_multi(
         self, component: Component, output: Container, context: ContextDict
     ):
-        extra_params = cast(List[ExtraParams], self.get_extra_params(component))
+        extra_params = cast(list[ExtraParams], self.get_extra_params(component))
         values = self.get_value_list(component)
         if extra_params and len(extra_params) != len(values):
             raise ValueError(

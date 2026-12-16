@@ -17,9 +17,7 @@ from ics.valuetype.datetime import DatetimeConverterMixin
 
 
 class TimezoneMeta(ImmutableComponentMeta):
-    def load_instance(
-        self, container: Container, context: Optional[ContextDict] = None
-    ):
+    def load_instance(self, container: Container, context: ContextDict | None = None):
         # TODO  The mandatory "DTSTART" property gives the effective onset date
         #       and local time for the time zone sub-component definition.
         #       "DTSTART" in this usage MUST be specified as a date with a local
@@ -36,7 +34,7 @@ class TimezoneMeta(ImmutableComponentMeta):
 
 class TimezoneObservanceMemberMeta(AttributeConverter):
     @property
-    def filter_ics_names(self) -> List[str]:
+    def filter_ics_names(self) -> list[str]:
         return [TimezoneStandardObservance.NAME, TimezoneDaylightObservance.NAME]
 
     def populate(

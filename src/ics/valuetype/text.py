@@ -1,6 +1,7 @@
 import re
 import warnings
-from typing import Iterable, Iterator, Type
+from collections.abc import Iterable, Iterator
+from typing import Type
 
 from ics.types import ContextDict, EmptyContext, EmptyParams, ExtraParams
 from ics.utils import next_after_str_escape
@@ -15,7 +16,7 @@ class RawTextConverterClass(ValueConverter[str]):
         return "RAWTEXT"
 
     @property
-    def python_type(self) -> Type[str]:
+    def python_type(self) -> type[str]:
         return str
 
     def parse(
@@ -44,7 +45,7 @@ class TextConverterClass(ValueConverter[str]):
         return "TEXT"
 
     @property
-    def python_type(self) -> Type[str]:
+    def python_type(self) -> type[str]:
         return str
 
     def parse(

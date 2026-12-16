@@ -17,7 +17,7 @@ class GeoConverterClass(ValueConverter[Geo]):
         return "X-GEO"
 
     @property
-    def python_type(self) -> Type[Geo]:
+    def python_type(self) -> type[Geo]:
         return Geo
 
     def parse(
@@ -58,7 +58,7 @@ class PersonConverter(Generic[P], ValueConverter[P], abc.ABC):
 
     def serialize(
         self,
-        value: Union[P, str],
+        value: P | str,
         params: ExtraParams = EmptyParams,
         context: ContextDict = EmptyContext,
     ) -> str:
@@ -77,7 +77,7 @@ class OrganizerConverterClass(PersonConverter[Organizer]):
         return "ORGANIZER"
 
     @property
-    def python_type(self) -> Type[Organizer]:
+    def python_type(self) -> type[Organizer]:
         return Organizer
 
 
@@ -90,7 +90,7 @@ class AttendeeConverterClass(PersonConverter[Attendee]):
         return "ATTENDEE"
 
     @property
-    def python_type(self) -> Type[Attendee]:
+    def python_type(self) -> type[Attendee]:
         return Attendee
 
 

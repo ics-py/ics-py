@@ -1,12 +1,11 @@
 import warnings
+from collections.abc import Iterator, MutableMapping
 from datetime import date, datetime, timedelta
 from typing import (
     TYPE_CHECKING,
     Any,
     Dict,
-    Iterator,
     List,
-    MutableMapping,
     NewType,
     Optional,
     Tuple,
@@ -56,7 +55,7 @@ __all__ = [
 ]
 
 ContainerItem = Union["ContentLine", "Container"]
-ContainerList = List[ContainerItem]
+ContainerList = list[ContainerItem]
 URL = ParseResult
 
 
@@ -69,10 +68,10 @@ class UTCOffset(timedelta, metaclass=UTCOffsetMeta):
     pass
 
 
-DatetimeLike = Union[Tuple, Dict, datetime, date]
-OptionalDatetimeLike = Union[Tuple, Dict, datetime, date, None]
-TimedeltaLike = Union[Tuple, Dict, timedelta]
-OptionalTimedeltaLike = Union[Tuple, Dict, timedelta, None]
+DatetimeLike = Union[tuple, dict, datetime, date]
+OptionalDatetimeLike = Union[tuple, dict, datetime, date, None]
+TimedeltaLike = Union[tuple, dict, timedelta]
+OptionalTimedeltaLike = Union[tuple, dict, timedelta, None]
 
 TimespanOrBegin = Union[datetime, date, "Timespan"]
 EventOrTimespan = Union["Event", "Timespan"]
@@ -159,13 +158,13 @@ class EmptyDictType(MutableMapping[Any, None]):
 
 
 EmptyDict = EmptyDictType()
-ExtraParams = NewType("ExtraParams", Dict[str, List[str]])
+ExtraParams = NewType("ExtraParams", dict[str, list[str]])
 EmptyParams = cast("ExtraParams", EmptyDict)
-ContextDict = NewType("ContextDict", Dict[Any, Any])  # defaultdict(lambda: None)
+ContextDict = NewType("ContextDict", dict[Any, Any])  # defaultdict(lambda: None)
 EmptyContext = cast("ContextDict", EmptyDict)
 
 
-def copy_extra_params(old: Optional[ExtraParams]) -> ExtraParams:
+def copy_extra_params(old: ExtraParams | None) -> ExtraParams:
     new: ExtraParams = ExtraParams(dict())
     if not old:
         return new

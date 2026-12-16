@@ -7,13 +7,13 @@ from ics.contentline import Container
 from ics.types import ContextDict, ExtraParams, RuntimeAttrValidation
 
 ComponentType = TypeVar("ComponentType", bound="Component")
-ComponentExtraParams = Dict[str, Union[ExtraParams, List[ExtraParams]]]
+ComponentExtraParams = dict[str, Union[ExtraParams, list[ExtraParams]]]
 
 
 @attr.s
 class Component(RuntimeAttrValidation):
     NAME: ClassVar[str] = "ABSTRACT-COMPONENT"
-    SUBTYPES: ClassVar[List[Type["Component"]]] = []
+    SUBTYPES: ClassVar[list[type["Component"]]] = []
 
     extra: Container = attr.ib(
         init=False, validator=instance_of(Container), metadata={"ics_ignore": True}
@@ -35,9 +35,9 @@ class Component(RuntimeAttrValidation):
 
     @classmethod
     def from_container(
-        cls: Type[ComponentType],
+        cls: type[ComponentType],
         container: Container,
-        context: Optional[ContextDict] = None,
+        context: ContextDict | None = None,
     ) -> ComponentType:
         from ics import initialize_converters
 
@@ -46,7 +46,7 @@ class Component(RuntimeAttrValidation):
 
         return ComponentMeta.BY_TYPE[cls].load_instance(container, context)
 
-    def populate(self, container: Container, context: Optional[ContextDict] = None):
+    def populate(self, container: Container, context: ContextDict | None = None):
         from ics import initialize_converters
 
         initialize_converters()
@@ -54,7 +54,7 @@ class Component(RuntimeAttrValidation):
 
         ComponentMeta.BY_TYPE[type(self)].populate_instance(self, container, context)
 
-    def to_container(self, context: Optional[ContextDict] = None) -> Container:
+    def to_container(self, context: ContextDict | None = None) -> Container:
         from ics import initialize_converters
 
         initialize_converters()
@@ -62,7 +62,7 @@ class Component(RuntimeAttrValidation):
 
         return ComponentMeta.BY_TYPE[type(self)].serialize_toplevel(self, context)
 
-    def serialize(self, context: Optional[ContextDict] = None) -> str:
+    def serialize(self, context: ContextDict | None = None) -> str:
         """Creates a serialized string fit for file write."""
 
         return self.to_container(context).serialize()

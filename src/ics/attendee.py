@@ -1,4 +1,5 @@
-from typing import Any, Dict, Generic, Iterable, List, TypeVar
+from collections.abc import Iterable
+from typing import Any, Dict, Generic, List, TypeVar
 
 import attr
 
@@ -42,7 +43,7 @@ class PersonMultiProperty(Generic[T]):
     converter: ValueConverter[T] = attr.ib(default=RawTextConverter)
     default: Any = attr.ib(default=None)
 
-    def __get__(self, instance: "Person", owner) -> List[T]:
+    def __get__(self, instance: "Person", owner) -> list[T]:
         if self.name not in instance.extra:
             return self.default
         return [self.converter.parse(v) for v in instance.extra[self.name]]
@@ -57,7 +58,7 @@ class PersonMultiProperty(Generic[T]):
 @attr.s
 class PersonAttrs:
     email: str = attr.ib()
-    extra: Dict[str, List[str]] = attr.ib(factory=dict)
+    extra: dict[str, list[str]] = attr.ib(factory=dict)
 
 
 class Person(PersonAttrs):

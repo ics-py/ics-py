@@ -31,7 +31,7 @@ class BaseAlarm(Component, metaclass=ABCMeta):
 
     NAME = "VALARM"
 
-    trigger: Union[timedelta, datetime, None] = attr.ib(
+    trigger: timedelta | datetime | None = attr.ib(
         default=None, validator=v_optional(instance_of((timedelta, datetime)))
     )
     repeat: int = attr.ib(default=None)
@@ -50,7 +50,7 @@ class AudioAlarm(BaseAlarm):
     A calendar event VALARM with AUDIO option.
     """
 
-    attach: Union[URL, bytes, None] = attr.ib(default=None)
+    attach: URL | bytes | None = attr.ib(default=None)
 
     @property
     def action(self):
@@ -91,10 +91,10 @@ class EmailAlarm(BaseAlarm):
 
     summary: str = attr.ib(default=None)  # message subject
     description: str = attr.ib(default=None)  # message body
-    attendees: List[Attendee] = attr.ib(
+    attendees: list[Attendee] = attr.ib(
         factory=list, metadata={"ics_name": "ATTENDEE"}
     )  # message recipients
-    attach: List[Union[URL, bytes, None]] = attr.ib(factory=list)  # e-mail attachments
+    attach: list[URL | bytes | None] = attr.ib(factory=list)  # e-mail attachments
 
     def add_attendee(self, attendee: Attendee):
         """Add an attendee to the attendee list"""
@@ -116,7 +116,7 @@ class NoneAlarm(BaseAlarm):
         return "NONE"
 
 
-def get_type_from_action(action_type) -> Type[BaseAlarm]:
+def get_type_from_action(action_type) -> type[BaseAlarm]:
     if action_type == "DISPLAY":
         return DisplayAlarm
     elif action_type == "AUDIO":

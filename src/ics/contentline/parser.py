@@ -1,6 +1,8 @@
 import re
 import warnings
-from typing import ClassVar, Iterable, Iterator, List, Match, Tuple, Union
+from collections.abc import Iterable, Iterator
+from re import Match
+from typing import ClassVar, List, Tuple, Union
 
 import attr
 
@@ -31,9 +33,9 @@ class ParserClass:
         # "A:abc\x85def".splitlines() => ['A:abc', 'def'] which is wrong
         return re.split(Patterns.LINEBREAK, txt)
 
-    def unfold_lines(self, lines: Iterable[str]) -> Iterator[Tuple[int, str]]:
+    def unfold_lines(self, lines: Iterable[str]) -> Iterator[tuple[int, str]]:
         current_nr = -1
-        current_lines: List[str] = []
+        current_lines: list[str] = []
         for line_nr, line in enumerate(lines):
             line = line.rstrip("\r\n")
             if len(line) == 0:
@@ -78,7 +80,7 @@ class ParserClass:
     def contentlines_to_container(
         self, name: str, tokenized_lines: Iterable[ContentLine]
     ) -> Container:
-        items: List[ContainerItem] = []
+        items: list[ContainerItem] = []
         if not name.isupper():
             warnings.warn(f"Container 'BEGIN:{name}' is not all-uppercase")
         for line in tokenized_lines:
@@ -99,7 +101,7 @@ class ParserClass:
         return Container(name, items)  # type: ignore[arg-type]
 
     def lines_to_contentlines(
-        self, lines: Iterable[Union[Tuple[int, str], str]]
+        self, lines: Iterable[tuple[int, str] | str]
     ) -> Iterator[ContentLine]:
         clp = ContentLineParser()
         for line in lines:
@@ -118,11 +120,11 @@ class ContentLineParser:
     delim: Match = attr.ib(default=None)
     cl: ContentLine = attr.ib(default=None)
     param_value_start: int = attr.ib(default=None)
-    param_values: List[Union[str, QuotedParamValue]] = attr.ib(default=None)
+    param_values: list[str | QuotedParamValue] = attr.ib(default=None)
 
     always_check: ClassVar[bool] = False
 
-    def error(self, msg: str, col: Union[int, Tuple[int, int]] = -1) -> ParseError:
+    def error(self, msg: str, col: int | tuple[int, int] = -1) -> ParseError:
         return ParseError(msg, self.line_nr, col, self.line, str(self))
 
     def next_delim(self):
