@@ -80,15 +80,13 @@ Exhaustive list
 **Added**
  - Support for parsing and serializing timezones
  - `Calendar` constructor / parse methods
- - Support for Python 3.13 and 3.14
- - Support for soon to be released Python 3.12
  - Full support for parsing and serializing VTIMEZONE components (DST transitions, timezone-aware datetimes,
    automatic VTIMEZONE generation during serialization)
  - Calendar-wide timezone operations: ``normalize()``, ``replace_timezone()``, and ``convert_timezone()``
  - ``Calendar`` constructor now accepts ``imports``, ``events`` and ``todos`` parameters for one-liner creation
  - Automatic content line wrapping at 75 characters during serialization, as required by RFC 5545
  - ``ics.py`` version is now included in the ``PRODID`` field
- - Support for Python 3.10, 3.11, 3.12, 3.13 and 3.14
+ - Support for Python 3.11, 3.12, 3.13, 3.14 and 3.15
  - Dependency on `attrs`. `Calendar`, `Event`, ... are all now `attrs` classes.
 
 **Changed**
@@ -107,12 +105,11 @@ Exhaustive list
    (`#313 <https://github.com/ics-py/ics-py/issues/313>`_)
 
 **Removed**
- - Support for `EOL <https://devguide.python.org/versions/>`_ Python 3.7, 3.8, and 3.9
  - Dependency on `arrow` (see above)
  - Dependency on `lipsum` (test dependency replaced with inline strings)
  - `Calendar._timezones` attribute
  - `Event.join()`
- - Support for `EOL <https://devguide.python.org/versions/>`_ Python 3.6, 3.7, 3.8 and 3.9
+ - Support for `EOL <https://devguide.python.org/versions/>`_ Python 3.6, 3.7, 3.8, 3.9 and 3.10
  - Runtime dependency on `arrow` (see above)
  - Runtime dependency on `TatSu` (now only used in tests)
  - ``Calendar._timezones`` attribute
