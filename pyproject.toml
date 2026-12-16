@@ -48,7 +48,7 @@ test = [
     "setuptools >= 68.2.2",
 ]
 dev = [
-    "bump2version >= 1.0.0",
+    "bump-my-version >= 1.0",
     "tox >= 3.25",
 ]
 docs = [
@@ -67,3 +67,47 @@ Documentation = "https://icspy.readthedocs.io/en/stable/"
 
 [tool.isort]
 profile = "black"
+
+[tool.bumpversion]
+current_version = "0.8.0.dev1"
+# Versions go X.Y.Z.dev1, X.Y.Z.dev2, ... (bump pre_n), then X.Y.Z (bump pre_l).
+parse = """(?x)
+    (?P<major>\\d+)\\.(?P<minor>\\d+)\\.(?P<patch>\\d+)
+    (?:\\.(?P<pre_l>dev)(?P<pre_n>\\d+))?
+"""
+serialize = [
+    "{major}.{minor}.{patch}.{pre_l}{pre_n}",
+    "{major}.{minor}.{patch}",
+]
+commit = false
+tag = false
+
+[tool.bumpversion.parts.pre_l]
+values = ["dev", "final"]
+optional_value = "final"
+
+[tool.bumpversion.parts.pre_n]
+first_value = "1"
+
+[[tool.bumpversion.files]]
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "src/ics/__init__.py"
+
+[[tool.bumpversion.files]]
+filename = "src/ics/icalendar.py"
+
+[[tool.bumpversion.files]]
+filename = "doc/explanation/event.rst"
+
+[[tool.bumpversion.files]]
+filename = "doc/explanation/timezone.rst"
+
+[[tool.bumpversion.files]]
+filename = "doc/conf.py"
+
+[[tool.bumpversion.files]]
+filename = "README.rst"
