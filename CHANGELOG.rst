@@ -78,6 +78,7 @@ Exhaustive list
 ---------------
 
 **Added**
+ - Support for parsing and serializing ``Todo.categories``
  - Support for parsing and serializing timezones
  - `Calendar` constructor / parse methods
  - Full support for parsing and serializing VTIMEZONE components (DST transitions, timezone-aware datetimes,
