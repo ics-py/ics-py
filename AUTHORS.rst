@@ -10,6 +10,7 @@ Other contributors, listed alphabetically, are:
 * `@aureooms <https://github.com/aureooms>`_
 * `@azh412 <https://github.com/azh412>`_
 * `@Azhrei <https://github.com/Azhrei>`_
+* `@Boulea7 <https://github.com/Boulea7>`_
 * `@ConnyOnny <https://github.com/ConnyOnny>`_
 * `@danieltellez <https://github.com/danieltellez>`_
 * `@dakalamin <https://github.com/dakalamin>`_

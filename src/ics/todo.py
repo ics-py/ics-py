@@ -27,6 +27,7 @@ class TodoAttrs(CalendarEntryAttrs):
         default=None, validator=v_optional(in_(range(0, MAX_PRIORITY + 1)))
     )
     completed: datetime | None = attr.ib(default=None, converter=ensure_datetime)
+    categories: list[str] = attr.ib(factory=list, converter=list)
 
 
 class Todo(TodoAttrs):
@@ -34,6 +35,9 @@ class Todo(TodoAttrs):
 
     Can have a start time and duration, or start and due time,
     or only start or due time.
+
+    Pass a list of category names with ``categories``, as for an event.
+    For example, ``Todo(summary="Pack", categories=["Travel", "Home"])``.
     """
 
     NAME = "VTODO"
