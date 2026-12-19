@@ -95,8 +95,14 @@ class AttributeValueConverter(AttributeConverter):
         if value_type:
             if len(value_type) != 1:
                 raise ValueError(f"multiple VALUE type definitions in {line}")
+            requested = value_type[0]
             for converter in self.value_converters:
-                if converter.ics_type == value_type[0]:
+                # Only unquoted ASCII tokens are case-insensitive (RFC 5545, 3.2).
+                if converter.ics_type == requested or (
+                    isinstance(requested, str)
+                    and requested.isascii()
+                    and converter.ics_type.upper() == requested.upper()
+                ):
                     break
             else:
                 raise ValueError(f"can't convert {line} with {self}")
