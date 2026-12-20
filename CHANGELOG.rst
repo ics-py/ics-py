@@ -130,6 +130,9 @@ Exhaustive list
  - Alarm and attendee/organizer conversion bugs
  - Serialization of falsey values (e.g. ``timedelta(0)`` alarm triggers)
    (`#269 <https://github.com/ics-py/ics-py/issues/269>`_)
+- ``Event.transparent`` now serializes as ``TRANSP:TRANSPARENT``/``TRANSP:OPAQUE``
+  and ``TRANSP`` is parsed back into ``transparent``
+  (`#434 <https://github.com/ics-py/ics-py/issues/434>`_)
 
 **Internal changes**
  - ``ics.grammar`` has been replaced by ``ics.contentline`` (new parser module)
