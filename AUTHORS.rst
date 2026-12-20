@@ -19,6 +19,7 @@ Other contributors, listed alphabetically, are:
 * `@GMLudo <https://github.com/GMLudo>`_
 * `@guyzmo <https://github.com/guyzmo>`_
 * `@jammon <https://github.com/jammon>`_
+* `@Jelly-RayTian <https://github.com/Jelly-RayTian>`_
 * `@jessejoe <https://github.com/jessejoe>`_
 * `@johnnoone <https://github.com/johnnoone>`_
 * `@kayluhb <https://github.com/kayluhb>`_
