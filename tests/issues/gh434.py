@@ -12,7 +12,7 @@ from ics import Calendar, Event
 def test_transparent_serializes_as_transp(transparent, line):
     event = Event(
         summary="x",
-        begin=datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc),
+        begin=datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC),
         transparent=transparent,
     )
     serialized = Calendar(events=[event]).serialize()
@@ -23,7 +23,7 @@ def test_transparent_serializes_as_transp(transparent, line):
 def test_transparent_none_omits_transp():
     event = Event(
         summary="x",
-        begin=datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc),
+        begin=datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC),
         transparent=None,
     )
     serialized = Calendar(events=[event]).serialize()
