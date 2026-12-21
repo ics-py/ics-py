@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, ClassVar, List, Optional, Tuple, Type, Union
 
 import attr
@@ -313,10 +313,16 @@ class Event(EventAttrs):
             raise ValueError(
                 "can't specify explicit timespan together with any of begin, end or duration"
             )
-        kwargs.setdefault(
-            "timespan",
-            EventTimespan(
+        if "timespan" in kwargs:
+            timespan = kwargs.pop("timespan")
+        else:
+            timespan = EventTimespan(
                 ensure_datetime(begin), ensure_datetime(end), ensure_timedelta(duration)
-            ),
-        )
-        super().__init__(kwargs.pop("timespan"), summary, *args, **kwargs)
+            )
+            bounds = (begin,) if end is None else (begin, end)
+            if all(
+                isinstance(value, date) and not isinstance(value, datetime)
+                for value in bounds
+            ) and not timespan.get_effective_duration() % timedelta(days=1):
+                timespan = timespan.make_all_day()
+        super().__init__(timespan, summary, *args, **kwargs)

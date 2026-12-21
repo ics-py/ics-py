@@ -116,6 +116,8 @@ Exhaustive list
  - ``Event.join()``
 
 **Fixed**
+ - Events created from dates are all-day rather than timed at midnight
+   (`#342 <https://github.com/ics-py/ics-py/issues/342>`_).
  - All-day event off-by-one and normalization issues
    (`#92 <https://github.com/ics-py/ics-py/issues/92>`_,
    `#155 <https://github.com/ics-py/ics-py/issues/155>`_,
