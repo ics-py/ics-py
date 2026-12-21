@@ -130,6 +130,8 @@ Exhaustive list
  - Alarm and attendee/organizer conversion bugs
  - Serialization of falsey values (e.g. ``timedelta(0)`` alarm triggers)
    (`#269 <https://github.com/ics-py/ics-py/issues/269>`_)
+ - Validate ``Todo.status`` against the VTODO status values from RFC 5545
+   `#420 <https://github.com/ics-py/ics-py/issues/420>`_
 
 **Internal changes**
  - ``ics.grammar`` has been replaced by ``ics.contentline`` (new parser module)
