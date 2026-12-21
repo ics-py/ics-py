@@ -128,3 +128,27 @@ def test_within_and_includes() -> None:
 )
 def test_intersects(event1: Event, event2: Event, expect_intersects: bool) -> None:
     assert event2.intersects(event1) == expect_intersects
+
+
+@pytest.mark.parametrize(
+    "kwargs, days",
+    [({}, 1), ({"end": date(2022, 9, 19)}, 3), ({"duration": timedelta(days=2)}, 2)],
+)
+def test_date_event_is_all_day(kwargs, days):
+    event = Event(begin=date(2022, 9, 16), **kwargs)
+
+    assert event.all_day
+    assert event.duration == timedelta(days=days)
+    assert "DTSTART;VALUE=DATE:20220916" in event.serialize().splitlines()
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"begin": datetime(2022, 9, 16)},
+        {"begin": date(2022, 9, 16), "end": datetime(2022, 9, 17)},
+        {"begin": date(2022, 9, 16), "duration": timedelta(hours=12)},
+    ],
+)
+def test_event_with_time_stays_timed(kwargs):
+    assert not Event(**kwargs).all_day
