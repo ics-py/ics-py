@@ -128,3 +128,16 @@ def test_within_and_includes() -> None:
 )
 def test_intersects(event1: Event, event2: Event, expect_intersects: bool) -> None:
     assert event2.intersects(event1) == expect_intersects
+
+
+def test_clear_end_to_move_event() -> None:
+    event = Event(SUMMARY, datetime(2022, 9, 6, 10), datetime(2022, 9, 6, 11))
+
+    event.end = None
+    assert not event.has_explicit_end
+    event.begin = datetime(2022, 9, 7, 10)
+    event.end = datetime(2022, 9, 7, 11)
+    assert event.duration == timedelta(hours=1)
+
+    event.duration = None
+    assert not event.has_explicit_end
