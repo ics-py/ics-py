@@ -16,10 +16,10 @@ from ics.timespan import EventTimespan, Timespan
 from ics.timezone import UTC, ensure_utc, now_in_utc
 from ics.types import (
     URL,
-    DatetimeLike,
     EventOrTimespan,
     EventOrTimespanOrInstant,
-    TimedeltaLike,
+    OptionalDatetimeLike,
+    OptionalTimedeltaLike,
     get_timespan_if_calendar_entry,
 )
 from ics.utils import (
@@ -99,7 +99,7 @@ class CalendarEntryAttrs(Component):
         return self.timespan.get_begin()
 
     @begin.setter
-    def begin(self, value: DatetimeLike):
+    def begin(self, value: OptionalDatetimeLike):
         self.timespan = self.timespan.replace(begin_time=ensure_datetime(value))
 
     @property
@@ -119,7 +119,7 @@ class CalendarEntryAttrs(Component):
         return self.timespan.get_effective_end()
 
     @end.setter
-    def end(self, value: DatetimeLike):
+    def end(self, value: OptionalDatetimeLike):
         self.timespan = self.timespan.replace(
             end_time=ensure_datetime(value), duration=None
         )
@@ -137,7 +137,7 @@ class CalendarEntryAttrs(Component):
         return self.timespan.get_effective_duration()
 
     @duration.setter
-    def duration(self, value: timedelta):
+    def duration(self, value: OptionalTimedeltaLike):
         self.timespan = self.timespan.replace(
             duration=ensure_timedelta(value), end_time=None
         )
@@ -294,9 +294,9 @@ class Event(EventAttrs):
     def __init__(
         self,
         summary: str = None,
-        begin: DatetimeLike = None,
-        end: DatetimeLike = None,
-        duration: TimedeltaLike = None,
+        begin: OptionalDatetimeLike = None,
+        end: OptionalDatetimeLike = None,
+        duration: OptionalTimedeltaLike = None,
         *args,
         **kwargs,
     ):
