@@ -86,6 +86,11 @@ def test_within_and_includes() -> None:
     "event1,event2,expect_intersects",
     [
         (
+            Event(SUMMARY, date(2022, 9, 16), date(2022, 9, 17)),
+            Event(SUMMARY, date(2022, 9, 17), date(2022, 9, 18)),
+            False,
+        ),
+        (
             Event(
                 SUMMARY,
                 date(2022, 9, 16),
