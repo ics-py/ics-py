@@ -116,6 +116,8 @@ Exhaustive list
  - ``Event.join()``
 
 **Fixed**
+ - Events ending when another event starts no longer count as overlapping
+   (`#451 <https://github.com/ics-py/ics-py/pull/451>`_)
  - All-day event off-by-one and normalization issues
    (`#92 <https://github.com/ics-py/ics-py/issues/92>`_,
    `#155 <https://github.com/ics-py/ics-py/issues/155>`_,

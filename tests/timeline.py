@@ -148,3 +148,9 @@ def test_included(
     assert [
         e.summary for e in calendar_times.timeline.included(start, end)
     ] == expected_events
+
+
+def test_adjacent_events_do_not_overlap(calendar_times: Calendar) -> None:
+    start = datetime(2000, 1, 1, 11, 30)
+    end = datetime(2000, 1, 1, 12)
+    assert list(calendar_times.timeline.overlapping(start, end)) == []
