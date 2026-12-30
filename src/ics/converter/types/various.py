@@ -1,7 +1,7 @@
 import itertools
 import operator
-from datetime import datetime, timedelta
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, List, Optional, cast
 
 import attr
@@ -72,9 +72,11 @@ class RecurrenceConverter(AttributeConverter):
         if component.NAME in ("STANDARD", "DAYLIGHT"):
             observance = cast(TimezoneObservance, component)
             lines = [
-                _observance_until(line, observance.tzoffsetfrom, to_utc=False)
-                if line.name == "RRULE"
-                else line
+                (
+                    _observance_until(line, observance.tzoffsetfrom, to_utc=False)
+                    if line.name == "RRULE"
+                    else line
+                )
                 for line in lines
             ]
         lines_str = "".join(line.serialize(newline=True) for line in lines)
