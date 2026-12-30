@@ -125,6 +125,8 @@ Exhaustive list
    (`#129 <https://github.com/ics-py/ics-py/issues/129>`_,
    `#161 <https://github.com/ics-py/ics-py/issues/161>`_,
    `#249 <https://github.com/ics-py/ics-py/issues/249>`_)
+ - Preserve ``DTSTART`` when serializing timezone observances without a recurrence rule
+   (`#419 <https://github.com/ics-py/ics-py/issues/419>`_)
  - SEQUENCE property handling in VTIMEZONE
    (`#115 <https://github.com/ics-py/ics-py/issues/115>`_)
  - Alarm and attendee/organizer conversion bugs

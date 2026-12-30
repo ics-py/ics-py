@@ -20,6 +20,7 @@ from ics.contentline import Container, ContentLine
 from ics.converter.base import AttributeConverter, GenericConverter, sort_converters
 from ics.converter.component import ComponentMeta
 from ics.rrule import rrule_to_ContentLine
+from ics.timezone import TimezoneObservance
 from ics.types import ContainerItem, ContextDict, ExtraParams, copy_extra_params
 from ics.utils import one
 from ics.valuetype.datetime import DatetimeConverter, DatetimeConverterMixin
@@ -79,7 +80,16 @@ class RecurrenceConverter(AttributeConverter):
             cl = rrule_to_ContentLine(exrule)
             cl.name = "EXRULE"
             output.append(cl)
-        for rdate in unique_justseen(sorted(value._rdate)):
+        rdates = unique_justseen(sorted(value._rdate))
+        if isinstance(component, TimezoneObservance) and not context["DTSTART"]:
+            # Without an RRULE, dateutil stores DTSTART only among the RDATEs.
+            # RFC 5545 section 3.6.5 requires the first onset as DTSTART.
+            onset = next(rdates, None)
+            if onset is not None:
+                output.append(
+                    ContentLine(name="DTSTART", value=DatetimeConverter.serialize(onset))
+                )
+        for rdate in rdates:
             output.append(
                 ContentLine(name="RDATE", value=DatetimeConverter.serialize(rdate))
             )

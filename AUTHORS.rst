@@ -31,6 +31,7 @@ Other contributors, listed alphabetically, are:
 * `@rkeilty <https://github.com/rkeilty>`_
 * `@s3bw <https://github.com/s3bw>`_
 * `@seants <https://github.com/seants>`_
+* `@shixian64 <https://github.com/shixian64>`_
 * `@tgamauf <https://github.com/tgamauf>`_
 * `@Timic3 <https://github.com/Timic3>`_
 * `@tomschr <https://github.com/tomschr>`_
