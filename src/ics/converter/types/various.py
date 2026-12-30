@@ -1,6 +1,7 @@
 import itertools
 import operator
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, List, Optional, cast
 
 import attr
@@ -20,6 +21,7 @@ from ics.contentline import Container, ContentLine
 from ics.converter.base import AttributeConverter, GenericConverter, sort_converters
 from ics.converter.component import ComponentMeta
 from ics.rrule import rrule_to_ContentLine
+from ics.timezone import TimezoneObservance
 from ics.types import ContainerItem, ContextDict, ExtraParams, copy_extra_params
 from ics.utils import one
 from ics.valuetype.datetime import DatetimeConverter, DatetimeConverterMixin
@@ -27,6 +29,26 @@ from ics.valuetype.datetime import DatetimeConverter, DatetimeConverterMixin
 
 def unique_justseen(iterable, key=None):
     return map(next, map(operator.itemgetter(1), itertools.groupby(iterable, key)))
+
+
+def _observance_until(
+    line: ContentLine, offset: timedelta, *, to_utc: bool
+) -> ContentLine:
+    # RFC 5545 section 3.6.5 uses local DTSTART but UTC UNTIL. dateutil
+    # needs both in the same frame, using the offset before the transition.
+    parts = line.value.split(";")
+    for i, part in enumerate(parts):
+        key, _, value = part.partition("=")
+        if key.upper() != "UNTIL":
+            continue
+        fmt = "%Y%m%dT%H%M%S"
+        if to_utc:
+            until = datetime.strptime(value, fmt) - offset
+            parts[i] = "UNTIL=" + until.strftime(fmt + "Z")
+        elif value.upper().endswith("Z"):
+            until = datetime.strptime(value[:-1], fmt) + offset
+            parts[i] = "UNTIL=" + until.strftime(fmt)
+    return attr.evolve(line, value=";".join(parts))
 
 
 class RecurrenceConverter(AttributeConverter):
@@ -46,9 +68,18 @@ class RecurrenceConverter(AttributeConverter):
         return True
 
     def post_populate(self, component: Component, context: ContextDict):
-        lines_str = "".join(
-            line.serialize(newline=True) for line in context.pop((self, "lines"))
-        )
+        lines = context.pop((self, "lines"))
+        if component.NAME in ("STANDARD", "DAYLIGHT"):
+            observance = cast(TimezoneObservance, component)
+            lines = [
+                (
+                    _observance_until(line, observance.tzoffsetfrom, to_utc=False)
+                    if line.name == "RRULE"
+                    else line
+                )
+                for line in lines
+            ]
+        lines_str = "".join(line.serialize(newline=True) for line in lines)
         # TODO only feed dateutil the params it likes, add the rest as extra
         tzinfos = context.get(DatetimeConverterMixin.CONTEXT_KEY_AVAILABLE_TZ, {})
         rrule = dateutil.rrule.rrulestr(lines_str, tzinfos=tzinfos, compatible=True)
@@ -74,7 +105,10 @@ class RecurrenceConverter(AttributeConverter):
                 output.append(ContentLine(name="DTSTART", value=dt_value))
 
         for rrule in value._rrule:
-            output.append(rrule_to_ContentLine(rrule))
+            line = rrule_to_ContentLine(rrule)
+            if isinstance(component, TimezoneObservance):
+                line = _observance_until(line, component.tzoffsetfrom, to_utc=True)
+            output.append(line)
         for exrule in value._exrule:
             cl = rrule_to_ContentLine(exrule)
             cl.name = "EXRULE"
