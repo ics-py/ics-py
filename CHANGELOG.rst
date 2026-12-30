@@ -121,6 +121,8 @@ Exhaustive list
    `#155 <https://github.com/ics-py/ics-py/issues/155>`_,
    `#173 <https://github.com/ics-py/ics-py/issues/173>`_,
    `#300 <https://github.com/ics-py/ics-py/pull/300>`_)
+ - Handle UTC ``UNTIL`` bounds on local timezone observance rules
+   (`#388 <https://github.com/ics-py/ics-py/issues/388>`_)
  - Timezone parsing and serialization issues
    (`#129 <https://github.com/ics-py/ics-py/issues/129>`_,
    `#161 <https://github.com/ics-py/ics-py/issues/161>`_,
