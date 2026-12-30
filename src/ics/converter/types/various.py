@@ -87,7 +87,9 @@ class RecurrenceConverter(AttributeConverter):
             onset = next(rdates, None)
             if onset is not None:
                 output.append(
-                    ContentLine(name="DTSTART", value=DatetimeConverter.serialize(onset))
+                    ContentLine(
+                        name="DTSTART", value=DatetimeConverter.serialize(onset)
+                    )
                 )
         for rdate in rdates:
             output.append(
